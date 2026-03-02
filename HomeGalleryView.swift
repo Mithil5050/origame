@@ -2,9 +2,7 @@ import SwiftUI
 
 struct HomeGalleryView: View {
     @State private var engine = OrigamiEngine()
-    @Environment(\.colorScheme) var colorScheme
     
-    // Group projects by difficulty
     var easyProjects: [OrigamiProject] { OrigamiEngine.mockProjects.filter { $0.difficulty == "Beginner" } }
     var intermediateProjects: [OrigamiProject] { OrigamiEngine.mockProjects.filter { $0.difficulty == "Intermediate" } }
     var hardProjects: [OrigamiProject] { OrigamiEngine.mockProjects.filter { $0.difficulty == "Expert" } }
@@ -12,19 +10,18 @@ struct HomeGalleryView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                // AMBIENT BACKGROUND
-                (colorScheme == .dark ? Color(red: 0.05, green: 0.05, blue: 0.08) : Color(red: 0.95, green: 0.97, blue: 1.0))
+                Color(red: 0.05, green: 0.05, blue: 0.08)
                     .ignoresSafeArea()
                 
                 GeometryReader { geo in
                     Circle()
-                        .fill(Color.purple.opacity(colorScheme == .dark ? 0.3 : 0.15))
+                        .fill(Color.purple.opacity(0.3))
                         .frame(width: 400, height: 400)
                         .blur(radius: 120)
                         .offset(x: -100, y: -100)
                     
                     Circle()
-                        .fill(Color.blue.opacity(colorScheme == .dark ? 0.3 : 0.15))
+                        .fill(Color.blue.opacity(0.3))
                         .frame(width: 500, height: 500)
                         .blur(radius: 150)
                         .offset(x: geo.size.width - 250, y: geo.size.height * 0.4)
@@ -32,8 +29,6 @@ struct HomeGalleryView: View {
                 
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 35) {
-                        
-                        // CENTERED HEADER
                         VStack(spacing: 12) {
                             OrigamiBirdMascot()
                             
@@ -48,17 +43,12 @@ struct HomeGalleryView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.top, 50)
                         
-                        // EASY SECTION
                         if !easyProjects.isEmpty {
                             DifficultySection(title: "Easy", iconName: "leaf.fill", color: .green, projects: easyProjects)
                         }
-                        
-                        // INTERMEDIATE SECTION
                         if !intermediateProjects.isEmpty {
                             DifficultySection(title: "Intermediate", iconName: "star.fill", color: .orange, projects: intermediateProjects)
                         }
-                        
-                        // HARD SECTION
                         if !hardProjects.isEmpty {
                             DifficultySection(title: "Hard", iconName: "flame.fill", color: .red, projects: hardProjects)
                         }
@@ -75,7 +65,8 @@ struct HomeGalleryView: View {
     }
 }
 
-// MARK: - DIFFICULTY SECTION
+// MARK: - Difficulty Section
+
 struct DifficultySection: View {
     let title: String
     let iconName: String
@@ -84,7 +75,6 @@ struct DifficultySection: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            // Section Header
             HStack(spacing: 8) {
                 Image(systemName: iconName)
                     .font(.system(size: 20, weight: .bold))
@@ -105,7 +95,6 @@ struct DifficultySection: View {
             }
             .padding(.horizontal, 30)
             
-            // Horizontal scrollable row of cards
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 18) {
                     ForEach(projects) { project in
@@ -122,14 +111,13 @@ struct DifficultySection: View {
     }
 }
 
-// MARK: - ✨ PREMIUM FROSTED GLASS CARD ✨
+// MARK: - Project Card
+
 struct KidProjectCard: View {
     let project: OrigamiProject
-    @Environment(\.colorScheme) var colorScheme
     
     var body: some View {
         VStack(spacing: 16) {
-            // Icon Container
             ZStack {
                 RoundedRectangle(cornerRadius: 26, style: .continuous)
                     .fill(project.accentColor.opacity(0.15))
@@ -158,30 +146,29 @@ struct KidProjectCard: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: 250)
-        
-        // ✨ THE GLASSMORPHISM MAGIC ✨
-        // Uses ultraThinMaterial to blur the glowing background behind it
         .background(.ultraThinMaterial)
-        .background(project.accentColor.opacity(0.05)) // Subtle tint
+        .background(project.accentColor.opacity(0.05))
         .clipShape(RoundedRectangle(cornerRadius: 40, style: .continuous))
-        .shadow(color: .black.opacity(colorScheme == .dark ? 0.3 : 0.1), radius: 25, y: 15) // Soft, deep shadow
-        
-        // Elegant 1px translucent border instead of the thick neon stroke
+        .shadow(color: .black.opacity(0.3), radius: 25, y: 15)
         .overlay(
             RoundedRectangle(cornerRadius: 40, style: .continuous)
                 .stroke(
                     LinearGradient(
-                        colors: [.white.opacity(colorScheme == .dark ? 0.2 : 0.6), .white.opacity(0.0)],
+                        colors: [.white.opacity(0.2), .white.opacity(0.0)],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     ),
                     lineWidth: 1.5
                 )
         )
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(project.title), \(project.difficulty) difficulty")
+        .accessibilityAddTraits(.isButton)
     }
 }
 
-// MARK: - REFINED BADGE
+// MARK: - Difficulty Badge
+
 struct KidDifficultyBadge: View {
     let difficulty: String
     let color: Color
@@ -215,7 +202,8 @@ struct KidDifficultyBadge: View {
     }
 }
 
-// MARK: - SMOOTHER ANIMATION
+// MARK: - Button Style
+
 struct BouncyKidCardStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -224,10 +212,10 @@ struct BouncyKidCardStyle: ButtonStyle {
     }
 }
 
-// MARK: - THE ORIGAMI BIRD MASCOT
+// MARK: - Bird Mascot
+
 struct OrigamiBirdMascot: View {
     @State private var isFloating = false
-    @Environment(\.colorScheme) var colorScheme
     
     var body: some View {
         ZStack {
@@ -241,7 +229,7 @@ struct OrigamiBirdMascot: View {
                 .fill(Color.cyan)
             
             PaperShape(points: [CGPoint(x: 0.4, y: 0.5), CGPoint(x: 0.3, y: 0.0), CGPoint(x: 0.7, y: 0.4)])
-                .fill(colorScheme == .dark ? Color.white.opacity(0.85) : Color.white)
+                .fill(Color.white.opacity(0.85))
                 .shadow(color: .black.opacity(0.15), radius: 4, x: 2, y: 2)
             
             PaperShape(points: [CGPoint(x: 0.8, y: 0.6), CGPoint(x: 0.9, y: 0.2), CGPoint(x: 0.7, y: 0.5)])
@@ -250,8 +238,8 @@ struct OrigamiBirdMascot: View {
             PaperShape(points: [CGPoint(x: 0.9, y: 0.2), CGPoint(x: 1.0, y: 0.15), CGPoint(x: 0.85, y: 0.25)])
                 .fill(Color.orange)
         }
-        .frame(width: 130, height: 130) // Slightly smaller
-        .shadow(color: colorScheme == .dark ? .purple.opacity(0.4) : .blue.opacity(0.3), radius: isFloating ? 20 : 10, y: isFloating ? 25 : 10)
+        .frame(width: 130, height: 130)
+        .shadow(color: .purple.opacity(0.4), radius: isFloating ? 20 : 10, y: isFloating ? 25 : 10)
         .offset(y: isFloating ? -15 : 5)
         .onAppear {
             withAnimation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true)) {
