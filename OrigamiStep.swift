@@ -182,10 +182,28 @@ struct OrigamiStep: Identifiable, Hashable {
 struct OrigamiProject: Identifiable, Hashable {
     let id = UUID()
     let title: String
+    let subtitle: String
     let difficulty: String
     let iconName: String
+    let emoji: String
     let accentColor: Color
+    let cardTint: Color
+    let washiColor: Color
+    let victoryExclamation: String
+    let victoryHeadline: String
+    let badgeName: String
+    let tapActionVerb: String
+    let soundButtonLabel: String
     var steps: [OrigamiStep]
+    
+    var difficultyTierLabel: String {
+        switch difficulty.lowercased() {
+        case "beginner": return "Easy"
+        case "intermediate": return "Medium"
+        case "expert": return "Champion"
+        default: return difficulty
+        }
+    }
     
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
     static func == (lhs: OrigamiProject, rhs: OrigamiProject) -> Bool { lhs.id == rhs.id }
@@ -200,6 +218,8 @@ class OrigamiEngine {
     private(set) var currentStepIndex: Int = 0
     private(set) var isProjectComplete: Bool = false
     private(set) var isWaitingForDone: Bool = false
+    private var projectStartDate: Date?
+    private(set) var completedDurationSeconds: Int = 0
     
     var activeStep: OrigamiStep? {
         guard let project = currentProject, currentStepIndex < project.steps.count else { return nil }
@@ -208,7 +228,17 @@ class OrigamiEngine {
     
     var progressText: String {
         guard let project = currentProject else { return "" }
-        return "Step \(currentStepIndex + 1) of \(project.steps.count)"
+        return "Step \(currentStepIndex + 1) / \(project.steps.count)"
+    }
+    
+    var elapsedTimeFormatted: String {
+        let total = max(completedDurationSeconds, 1)
+        let mins = total / 60
+        let secs = total % 60
+        if mins > 0 {
+            return "\(mins)m \(secs)s"
+        }
+        return "\(secs)s"
     }
     
     func startProject(_ project: OrigamiProject) {
@@ -216,6 +246,8 @@ class OrigamiEngine {
         self.currentStepIndex = 0
         self.isProjectComplete = false
         self.isWaitingForDone = false
+        self.projectStartDate = Date()
+        self.completedDurationSeconds = 0
     }
     
     func completeCurrentStep() {
@@ -229,7 +261,37 @@ class OrigamiEngine {
         }
     }
     
+    func previousStep() {
+        guard currentProject != nil else { return }
+        if isWaitingForDone {
+            isWaitingForDone = false
+            UISelectionFeedbackGenerator().selectionChanged()
+            return
+        }
+        if currentStepIndex > 0 {
+            currentStepIndex -= 1
+            UISelectionFeedbackGenerator().selectionChanged()
+        }
+    }
+    
+    func expectedFlippedState(forStepIndex index: Int) -> Bool {
+        guard let project = currentProject, !project.steps.isEmpty else { return false }
+        let upperBound = min(index, project.steps.count)
+        var flipped = false
+        for i in 0..<upperBound {
+            if project.steps[i].isNextPartStep {
+                flipped = false
+            } else if project.steps[i].isFlipStep {
+                flipped.toggle()
+            }
+        }
+        return flipped
+    }
+    
     func finishProject() {
+        if let start = projectStartDate {
+            completedDurationSeconds = max(Int(Date().timeIntervalSince(start)), 1)
+        }
         isWaitingForDone = false
         isProjectComplete = true
         UINotificationFeedbackGenerator().notificationOccurred(.success)
@@ -238,8 +300,8 @@ class OrigamiEngine {
     // MARK: - Projects
     
     static let mockProjects: [OrigamiProject] = [
-        buildFrog(), buildRabbit(), buildWhale(), buildDog(), buildCat(),
-        buildFox(), buildHeart(), buildSailboat()
+        buildWhale(), buildDog(), buildCat(), buildSailboat(),
+        buildFrog(), buildRabbit(), buildFox(), buildHeart()
     ]
     
     static func buildFrog() -> OrigamiProject {
@@ -250,7 +312,22 @@ class OrigamiEngine {
         builder.addFold(instruction: "Fold the right corner up for the other eye.", start: CGPoint(x: 0.75, y: 0.15), end: CGPoint(x: 0.55, y: 0.5))
         builder.addFold(instruction: "Fold the bottom point up to shape the chin.", start: CGPoint(x: 1, y: 0.42), end: CGPoint(x: 0, y: 0.42))
         builder.addFlip(instruction: "Turn the paper over to see your frog!")
-        return OrigamiProject(title: "Jumpy Frog", difficulty: "Intermediate", iconName: "leaf.fill", accentColor: .green, steps: builder.steps)
+        return OrigamiProject(
+            title: "Jumpy Frog",
+            subtitle: "Taps and jumps real far!",
+            difficulty: "Intermediate",
+            iconName: "leaf.fill",
+            emoji: "🐸",
+            accentColor: OrigameTheme.easyGreen,
+            cardTint: Color(hex: 0xDCFCE7),
+            washiColor: OrigameTheme.washiMint,
+            victoryExclamation: "Ribbit!",
+            victoryHeadline: "You made a Jumpy Frog!",
+            badgeName: "Master Pond Jumper",
+            tapActionVerb: "Hop",
+            soundButtonLabel: "Hear Ribbit & Pond Splash",
+            steps: builder.steps
+        )
     }
     
     static func buildRabbit() -> OrigamiProject {
@@ -264,17 +341,47 @@ class OrigamiEngine {
             let minY = poly.map { $0.y }.min() ?? 0
             return minY > 0.15
         }
-        return OrigamiProject(title: "Cute Bunny", difficulty: "Intermediate", iconName: "hare.fill", accentColor: .pink, steps: builder.steps)
+        return OrigamiProject(
+            title: "Cute Bunny",
+            subtitle: "Fluffy ears & cute hop",
+            difficulty: "Intermediate",
+            iconName: "hare.fill",
+            emoji: "🐰",
+            accentColor: OrigameTheme.primary,
+            cardTint: Color(hex: 0xFCE7F3),
+            washiColor: OrigameTheme.washiPink,
+            victoryExclamation: "Hop Hop!",
+            victoryHeadline: "You made a Cute Bunny!",
+            badgeName: "Fluffy Ear Crafter",
+            tapActionVerb: "Hop",
+            soundButtonLabel: "Hear Bunny Hop & Giggle",
+            steps: builder.steps
+        )
     }
     
     static func buildWhale() -> OrigamiProject {
         let builder = OrigamiBuilder(startPolygon: [CGPoint(x: 0.5, y: 0), CGPoint(x: 1, y: 0.5), CGPoint(x: 0.5, y: 1), CGPoint(x: 0, y: 0.5)])
-        builder.addFold(instruction: "Fold the top-right edge to the center diagonal.", start: CGPoint(x: 0.25, y: 0.25), end: CGPoint(x: 1, y: 0.5))
-        builder.addFold(instruction: "Fold the bottom-right edge to the center diagonal.", start: CGPoint(x: 1, y: 0.5), end: CGPoint(x: 0.25, y: 0.75))
+        builder.addFold(instruction: "Fold the top-right edge down to meet the center dotted line!", start: CGPoint(x: 0.25, y: 0.25), end: CGPoint(x: 1, y: 0.5))
+        builder.addFold(instruction: "Fold the bottom-right edge up to meet the center line.", start: CGPoint(x: 1, y: 0.5), end: CGPoint(x: 0.25, y: 0.75))
         builder.addFold(instruction: "Fold the left pointy nose in to flatten the front.", start: CGPoint(x: 0.15, y: 0.8), end: CGPoint(x: 0.15, y: 0.2))
         builder.addFold(instruction: "Fold the entire whale in half!", start: CGPoint(x: 1, y: 0.5), end: CGPoint(x: 0, y: 0.5))
         builder.addFold(instruction: "Fold the tail up to make it swim!", start: CGPoint(x: 0.9, y: 0.2), end: CGPoint(x: 0.7, y: 0.5))
-        return OrigamiProject(title: "Blue Whale", difficulty: "Beginner", iconName: "fish.fill", accentColor: .blue, steps: builder.steps)
+        return OrigamiProject(
+            title: "Blue Whale",
+            subtitle: "Gentle ocean swimmer",
+            difficulty: "Beginner",
+            iconName: "fish.fill",
+            emoji: "🐳",
+            accentColor: OrigameTheme.secondary,
+            cardTint: Color(hex: 0xDBF4FF),
+            washiColor: OrigameTheme.washiBlue,
+            victoryExclamation: "Splash!",
+            victoryHeadline: "You made a Friendly Blue Whale!",
+            badgeName: "Master Ocean Folder",
+            tapActionVerb: "Swim",
+            soundButtonLabel: "Hear Splash & Whale Song",
+            steps: builder.steps
+        )
     }
 
     static func buildDog() -> OrigamiProject {
@@ -283,7 +390,22 @@ class OrigamiEngine {
         builder.addFold(instruction: "Fold the left corner down to make a floppy ear.", start: CGPoint(x: 0.1, y: 0.75), end: CGPoint(x: 0.4, y: 0.5))
         builder.addFold(instruction: "Fold the right corner down to make the other ear.", start: CGPoint(x: 0.6, y: 0.5), end: CGPoint(x: 0.9, y: 0.75))
         builder.addFold(instruction: "Fold the bottom tip up a little to make the dog's snout.", start: CGPoint(x: 1, y: 0.9), end: CGPoint(x: 0, y: 0.9))
-        return OrigamiProject(title: "Puppy Dog", difficulty: "Beginner", iconName: "pawprint.fill", accentColor: .orange, steps: builder.steps)
+        return OrigamiProject(
+            title: "Puppy Dog",
+            subtitle: "Playful floppy ears",
+            difficulty: "Beginner",
+            iconName: "pawprint.fill",
+            emoji: "🐶",
+            accentColor: OrigameTheme.orange,
+            cardTint: Color(hex: 0xFFEDD5),
+            washiColor: OrigameTheme.washiPeach,
+            victoryExclamation: "Woof! Woof!",
+            victoryHeadline: "You made a Playful Puppy!",
+            badgeName: "Best Buddy Folder",
+            tapActionVerb: "Wag",
+            soundButtonLabel: "Hear Happy Puppy Bark",
+            steps: builder.steps
+        )
     }
     
     static func buildCat() -> OrigamiProject {
@@ -291,8 +413,23 @@ class OrigamiEngine {
         builder.addFold(instruction: "Fold the top point down to make a triangle.", start: CGPoint(x: 0, y: 0.5), end: CGPoint(x: 1, y: 0.5))
         builder.addFold(instruction: "Fold the left corner up to make the left ear.", start: CGPoint(x: 0.25, y: 0.75), end: CGPoint(x: 0.1, y: 0.5))
         builder.addFold(instruction: "Fold the right corner up to make the right ear.", start: CGPoint(x: 0.9, y: 0.5), end: CGPoint(x: 0.75, y: 0.75))
-        builder.addFlip(instruction: "Turn the paper over to see your cat!")
-        return OrigamiProject(title: "Cute Cat", difficulty: "Beginner", iconName: "cat.fill", accentColor: .yellow, steps: builder.steps)
+        builder.addFlip(instruction: "Turn the paper over to see your kitty!")
+        return OrigamiProject(
+            title: "Cute Kitty",
+            subtitle: "Whiskered best buddy",
+            difficulty: "Beginner",
+            iconName: "cat.fill",
+            emoji: "🐱",
+            accentColor: OrigameTheme.tertiary,
+            cardTint: Color(hex: 0xFEF9C3),
+            washiColor: OrigameTheme.washiLemon,
+            victoryExclamation: "Meow!",
+            victoryHeadline: "You made a Cute Kitty!",
+            badgeName: "Purrfect Paper Crafter",
+            tapActionVerb: "Purr",
+            soundButtonLabel: "Hear Sweet Kitty Meow",
+            steps: builder.steps
+        )
     }
 
     static func buildFox() -> OrigamiProject {
@@ -301,7 +438,22 @@ class OrigamiEngine {
         builder.addFold(instruction: "Fold the left corner up to make the left fox ear.", start: CGPoint(x: 0.2, y: 0.7), end: CGPoint(x: 0.1, y: 0.5))
         builder.addFold(instruction: "Fold the right corner up to make the right fox ear.", start: CGPoint(x: 0.9, y: 0.5), end: CGPoint(x: 0.8, y: 0.7))
         builder.addFlip(instruction: "Turn the paper over to see your fox!")
-        return OrigamiProject(title: "Origami Fox", difficulty: "Intermediate", iconName: "service.dog.fill", accentColor: .orange, steps: builder.steps)
+        return OrigamiProject(
+            title: "Origami Fox",
+            subtitle: "Clever woodland buddy",
+            difficulty: "Intermediate",
+            iconName: "service.dog.fill",
+            emoji: "🦊",
+            accentColor: OrigameTheme.orange,
+            cardTint: Color(hex: 0xFFE8CC),
+            washiColor: OrigameTheme.washiPeach,
+            victoryExclamation: "Yip Yip!",
+            victoryHeadline: "You made a Clever Fox!",
+            badgeName: "Woodland Fold Master",
+            tapActionVerb: "Pounce",
+            soundButtonLabel: "Hear Woodland Fox Yip",
+            steps: builder.steps
+        )
     }
     
     static func buildHeart() -> OrigamiProject {
@@ -311,13 +463,43 @@ class OrigamiEngine {
         builder.addFold(instruction: "Fold the right half diagonally up along the center.", start: CGPoint(x: 1.0, y: 0.125), end: CGPoint(x: 0, y: 1.125))
         builder.addFold(instruction: "Fold the left half diagonally up along the center.", start: CGPoint(x: 1.0, y: 1.125), end: CGPoint(x: 0, y: 0.125))
         builder.addFlip(instruction: "Turn the paper over.")
-        return OrigamiProject(title: "Origami Heart", difficulty: "Expert", iconName: "heart.fill", accentColor: .red, steps: builder.steps)
+        return OrigamiProject(
+            title: "Origami Heart",
+            subtitle: "Lovely folded keepsake",
+            difficulty: "Expert",
+            iconName: "heart.fill",
+            emoji: "💖",
+            accentColor: OrigameTheme.primary,
+            cardTint: Color(hex: 0xFFE4EA),
+            washiColor: OrigameTheme.washiPink,
+            victoryExclamation: "Lovely!",
+            victoryHeadline: "You made an Origami Heart!",
+            badgeName: "Heart Weaver Champion",
+            tapActionVerb: "Sparkle",
+            soundButtonLabel: "Hear Warm Heart Chime",
+            steps: builder.steps
+        )
     }
 
     static func buildSailboat() -> OrigamiProject {
         let builder = OrigamiBuilder(startPolygon: [CGPoint(x: 0.5, y: 0), CGPoint(x: 1, y: 0.5), CGPoint(x: 0.5, y: 1), CGPoint(x: 0, y: 0.5)])
         builder.addFold(instruction: "Fold the bottom half up to create the sail.", start: CGPoint(x: 1, y: 0.5), end: CGPoint(x: 0, y: 0.5))
         builder.addFold(instruction: "Fold the bottom edge up to shape the hull.", start: CGPoint(x: 1, y: 0.42), end: CGPoint(x: 0, y: 0.42))
-        return OrigamiProject(title: "Pro Sailboat", difficulty: "Beginner", iconName: "sailboat.fill", accentColor: .blue, steps: builder.steps)
+        return OrigamiProject(
+            title: "Pro Sailboat",
+            subtitle: "Ready for bathtub seas",
+            difficulty: "Beginner",
+            iconName: "sailboat.fill",
+            emoji: "⛵️",
+            accentColor: OrigameTheme.indigo,
+            cardTint: Color(hex: 0xE0E7FF),
+            washiColor: OrigameTheme.washiPeriwinkle,
+            victoryExclamation: "Smooth Sailing!",
+            victoryHeadline: "You made a Pro Sailboat!",
+            badgeName: "Captain Paper Folder",
+            tapActionVerb: "Sail",
+            soundButtonLabel: "Hear Ocean Breeze & Bell",
+            steps: builder.steps
+        )
     }
 }

@@ -2,6 +2,8 @@ import SwiftUI
 
 @main
 struct OrigameApp: App {
+    @State private var progressStore = OrigameProgressStore()
+    
     init() {
         _ = SoundManager.shared
     }
@@ -9,7 +11,8 @@ struct OrigameApp: App {
     var body: some Scene {
         WindowGroup {
             SplashScreenView()
-                .preferredColorScheme(.dark)
+                .environment(progressStore)
+                .preferredColorScheme(.light)
         }
     }
 }

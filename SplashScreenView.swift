@@ -2,10 +2,10 @@ import SwiftUI
 
 struct SplashScreenView: View {
     @State private var isActive = false
-    @State private var logoScale: CGFloat = 0.6
+    @State private var logoScale: CGFloat = 0.72
     @State private var logoOpacity: Double = 0.0
     @State private var textOpacity: Double = 0.0
-    @State private var shimmerOffset: CGFloat = -200
+    @State private var floatingOffset: CGFloat = 6
     
     var body: some View {
         if isActive {
@@ -13,69 +13,57 @@ struct SplashScreenView: View {
                 .transition(.opacity)
         } else {
             ZStack {
-                Color(red: 0.05, green: 0.05, blue: 0.08)
-                    .ignoresSafeArea()
+                CraftDotGridBackground(showGridLines: true)
+                
+                // Subtle pastel craft glows
+                Circle()
+                    .fill(OrigameTheme.secondary.opacity(0.14))
+                    .frame(width: 340, height: 340)
+                    .blur(radius: 90)
+                    .offset(x: -140, y: -120)
                 
                 Circle()
-                    .fill(Color.blue.opacity(0.25))
-                    .frame(width: 350, height: 350)
-                    .blur(radius: 100)
+                    .fill(OrigameTheme.primary.opacity(0.14))
+                    .frame(width: 340, height: 340)
+                    .blur(radius: 90)
+                    .offset(x: 140, y: 120)
                 
-                VStack(spacing: 24) {
-                    OrigamiBirdMascot()
+                VStack(spacing: 22) {
+                    AppLogoTile(size: 112, showSparkleBadge: false)
                         .scaleEffect(logoScale)
                         .opacity(logoOpacity)
+                        .offset(y: floatingOffset)
                     
-                    Text("Origame")
-                        .font(.system(size: 52, weight: .heavy, design: .rounded))
-                        .foregroundStyle(
-                            LinearGradient(
-                                colors: [
-                                    Color(red: 0.3, green: 0.5, blue: 1.0),
-                                    Color.cyan,
-                                    Color(red: 0.5, green: 0.3, blue: 0.9)
-                                ],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
-                        )
-                        .opacity(textOpacity)
-                        .overlay(
-                            Rectangle()
-                                .fill(
-                                    LinearGradient(
-                                        colors: [.clear, .white.opacity(0.4), .clear],
-                                        startPoint: .leading,
-                                        endPoint: .trailing
-                                    )
-                                )
-                                .frame(width: 60)
-                                .offset(x: shimmerOffset)
-                                .mask(
-                                    Text("Origame")
-                                        .font(.system(size: 52, weight: .heavy, design: .rounded))
-                                )
-                        )
-                    
-                    Text("Fold, Create, Enjoy")
-                        .font(.system(size: 18, weight: .bold, design: .rounded))
-                        .foregroundColor(.secondary)
-                        .opacity(textOpacity)
+                    VStack(spacing: 10) {
+                        HStack(spacing: 10) {
+                            Text("Origame")
+                                .font(OrigameTheme.font(size: 46, weight: .heavy))
+                                .foregroundColor(OrigameTheme.ink)
+                            
+                            KidsLabBadge()
+                        }
+                        
+                        Text("Fold, Create, Enjoy!")
+                            .font(OrigameTheme.font(size: 18, weight: .bold))
+                            .foregroundColor(OrigameTheme.inkSecondary)
+                    }
+                    .opacity(textOpacity)
                 }
             }
             .onAppear {
-                withAnimation(.easeOut(duration: 0.6)) {
+                withAnimation(.spring(response: 0.65, dampingFraction: 0.72)) {
                     logoScale = 1.0
                     logoOpacity = 1.0
                 }
-                withAnimation(.easeOut(duration: 0.6).delay(0.3)) {
+                withAnimation(.easeOut(duration: 0.55).delay(0.25)) {
                     textOpacity = 1.0
                 }
-                withAnimation(.easeInOut(duration: 1.0).delay(0.5)) {
-                    shimmerOffset = 200
+                withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) {
+                    floatingOffset = -6
                 }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                    withAnimation(.easeInOut(duration: 0.4)) {
+                Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(1.7))
+                    withAnimation(.easeInOut(duration: 0.35)) {
                         isActive = true
                     }
                 }

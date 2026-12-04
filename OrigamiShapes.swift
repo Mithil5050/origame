@@ -71,69 +71,288 @@ struct VectorCreaseLine: Shape {
     }
 }
 
-// MARK: - Cutting Mat Background
+// MARK: - Unified Origami Vector Artwork
 
-struct CuttingMatBackground: View {
+struct OrigamiAnimalArtwork: View {
+    let projectTitle: String
+    let accentColor: Color
+    
     var body: some View {
-        ZStack {
-            Color(UIColor.systemGroupedBackground).ignoresSafeArea()
-            
-            GeometryReader { geo in
-                ZStack {
-                    RoundedRectangle(cornerRadius: 40, style: .continuous)
-                        .fill(Color(red: 0.12, green: 0.35, blue: 0.22))
-                        .shadow(color: .black.opacity(0.3), radius: 20, x: 0, y: 10)
-                    
-                    Canvas { context, size in
-                        let spacing: CGFloat = 40
-                        var path = Path()
-                        for x in stride(from: 0, through: size.width, by: spacing) {
-                            path.move(to: CGPoint(x: x, y: 0)); path.addLine(to: CGPoint(x: x, y: size.height))
-                        }
-                        for y in stride(from: 0, through: size.height, by: spacing) {
-                            path.move(to: CGPoint(x: 0, y: y)); path.addLine(to: CGPoint(x: size.width, y: y))
-                        }
-                        context.stroke(path, with: .color(Color.white.opacity(0.15)), lineWidth: 2)
-                    }
-                    .clipShape(RoundedRectangle(cornerRadius: 40, style: .continuous))
+        switch projectTitle {
+        case "Jumpy Frog":
+            FrogVictoryGraphic(color: accentColor)
+        case "Cute Bunny":
+            RabbitVictoryGraphic(color: accentColor)
+        case "Blue Whale":
+            WhaleFoldGraphic(color: accentColor)
+        case "Puppy Dog":
+            DogVictoryGraphic(color: accentColor)
+        case "Cute Kitty":
+            CatVictoryGraphic(color: accentColor)
+        case "Origami Fox":
+            FoxVictoryGraphic(color: accentColor)
+        case "Origami Heart":
+            HeartVictoryGraphic(color: accentColor)
+        default:
+            SailboatFoldGraphic(color: accentColor)
+        }
+    }
+}
+
+struct WhaleFoldGraphic: View {
+    var color: Color
+    
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+            ZStack {
+                // Main whale body fold
+                Path { p in
+                    p.move(to: CGPoint(x: w * 0.08, y: h * 0.56))
+                    p.addLine(to: CGPoint(x: w * 0.32, y: h * 0.34))
+                    p.addLine(to: CGPoint(x: w * 0.72, y: h * 0.54))
+                    p.addLine(to: CGPoint(x: w * 0.52, y: h * 0.72))
+                    p.addLine(to: CGPoint(x: w * 0.16, y: h * 0.70))
+                    p.closeSubpath()
                 }
-                .padding(20)
+                .fill(color)
+                
+                // Lighter belly fold facet
+                Path { p in
+                    p.move(to: CGPoint(x: w * 0.16, y: h * 0.70))
+                    p.addLine(to: CGPoint(x: w * 0.52, y: h * 0.72))
+                    p.addLine(to: CGPoint(x: w * 0.72, y: h * 0.54))
+                    p.addLine(to: CGPoint(x: w * 0.36, y: h * 0.62))
+                    p.closeSubpath()
+                }
+                .fill(Color(hex: 0x0284C7).opacity(0.6))
+                
+                // Upturned tail fin
+                Path { p in
+                    p.move(to: CGPoint(x: w * 0.70, y: h * 0.56))
+                    p.addLine(to: CGPoint(x: w * 0.84, y: h * 0.24))
+                    p.addLine(to: CGPoint(x: w * 0.94, y: h * 0.24))
+                    p.addLine(to: CGPoint(x: w * 0.86, y: h * 0.58))
+                    p.closeSubpath()
+                }
+                .fill(Color(hex: 0x0369A1))
+                
+                // Cute cheek blush
+                Circle()
+                    .fill(OrigameTheme.primary.opacity(0.65))
+                    .frame(width: w * 0.07, height: w * 0.07)
+                    .position(x: w * 0.21, y: h * 0.61)
+                
+                // Expressive whale eye
+                Circle()
+                    .fill(Color.white)
+                    .frame(width: w * 0.15, height: w * 0.15)
+                    .position(x: w * 0.26, y: h * 0.51)
+                Circle()
+                    .fill(OrigameTheme.ink)
+                    .frame(width: w * 0.08, height: w * 0.08)
+                    .position(x: w * 0.27, y: h * 0.51)
+                Circle()
+                    .fill(Color.white)
+                    .frame(width: w * 0.028, height: w * 0.028)
+                    .position(x: w * 0.255, y: h * 0.495)
             }
         }
     }
 }
 
-// MARK: - Coordinate Grid
+struct SailboatFoldGraphic: View {
+    var color: Color
+    
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+            ZStack {
+                // Main white sail
+                Path { p in
+                    p.move(to: CGPoint(x: w * 0.50, y: h * 0.12))
+                    p.addLine(to: CGPoint(x: w * 0.22, y: h * 0.62))
+                    p.addLine(to: CGPoint(x: w * 0.50, y: h * 0.62))
+                    p.closeSubpath()
+                }
+                .fill(Color.white)
+                .shadow(color: Color.black.opacity(0.08), radius: 3, y: 2)
+                
+                // Accent secondary sail
+                Path { p in
+                    p.move(to: CGPoint(x: w * 0.52, y: h * 0.18))
+                    p.addLine(to: CGPoint(x: w * 0.78, y: h * 0.62))
+                    p.addLine(to: CGPoint(x: w * 0.52, y: h * 0.62))
+                    p.closeSubpath()
+                }
+                .fill(OrigameTheme.primary.opacity(0.9))
+                
+                // Mast line
+                Path { p in
+                    p.move(to: CGPoint(x: w * 0.51, y: h * 0.12))
+                    p.addLine(to: CGPoint(x: w * 0.51, y: h * 0.66))
+                }
+                .stroke(OrigameTheme.ink.opacity(0.25), lineWidth: 2)
+                
+                // Boat hull
+                Path { p in
+                    p.move(to: CGPoint(x: w * 0.16, y: h * 0.66))
+                    p.addLine(to: CGPoint(x: w * 0.84, y: h * 0.66))
+                    p.addLine(to: CGPoint(x: w * 0.72, y: h * 0.86))
+                    p.addLine(to: CGPoint(x: w * 0.28, y: h * 0.86))
+                    p.closeSubpath()
+                }
+                .fill(color)
+            }
+        }
+    }
+}
 
-struct CoordinateGridView: View {
-    let letters = ["A", "B", "C", "D", "E", "F", "G", "H"]
-    let numbers = Array(1...12)
+// MARK: - Pastel Crease Preview Box (Used in Gallery Cards)
+
+struct OrigamiCardPreviewBox: View {
+    let project: OrigamiProject
     
     var body: some View {
         ZStack {
-            HStack(spacing: 0) {
-                ForEach(numbers, id: \.self) { num in
-                    VStack {
-                        Spacer()
-                        Text("\(num)")
-                            .font(.system(.subheadline, design: .rounded).bold())
-                            .foregroundColor(Color.white.opacity(0.3))
-                            .frame(maxWidth: .infinity)
-                    }
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: [project.cardTint.opacity(0.85), project.cardTint.opacity(0.45)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+            
+            // Subtle dashed origami fold diagram lines
+            Canvas { context, size in
+                let dashStyle = StrokeStyle(lineWidth: 1.2, dash: [5, 5])
+                let strokeColor = project.accentColor.opacity(0.24)
+                
+                var path = Path()
+                if project.title == "Cute Kitty" {
+                    let inset: CGFloat = 24
+                    let rect = CGRect(x: size.width / 2 - inset * 1.4, y: size.height / 2 - inset * 1.4, width: inset * 2.8, height: inset * 2.8)
+                    path.addEllipse(in: rect)
+                } else {
+                    path.move(to: CGPoint(x: 16, y: size.height / 2))
+                    path.addLine(to: CGPoint(x: size.width - 16, y: size.height / 2))
+                    path.move(to: CGPoint(x: size.width / 2, y: 12))
+                    path.addLine(to: CGPoint(x: size.width / 2, y: size.height - 12))
                 }
+                context.stroke(path, with: .color(strokeColor), style: dashStyle)
             }
-            VStack(spacing: 0) {
-                ForEach(letters, id: \.self) { letter in
-                    HStack {
-                        Text(letter)
-                            .font(.system(.subheadline, design: .rounded).bold())
-                            .foregroundColor(Color.white.opacity(0.3))
-                            .frame(width: 30)
-                        Spacer()
+            
+            OrigamiAnimalArtwork(projectTitle: project.title, accentColor: project.accentColor)
+                .frame(width: 96, height: 96)
+                .shadow(color: project.accentColor.opacity(0.25), radius: 8, y: 5)
+            
+            // Top-right fold count badge
+            VStack {
+                HStack {
+                    Spacer()
+                    HStack(spacing: 4) {
+                        Image(systemName: "square.stack.3d.up.fill")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundColor(project.accentColor)
+                        Text("\(project.steps.count) Folds")
+                            .font(OrigameTheme.font(size: 11, weight: .bold))
+                            .foregroundColor(OrigameTheme.ink)
                     }
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 5)
+                    .background(Color.white.opacity(0.92), in: Capsule())
+                    .shadow(color: Color.black.opacity(0.06), radius: 3, y: 1)
                 }
+                Spacer()
             }
+            .padding(10)
         }
-        .padding(35)
+    }
+}
+
+// MARK: - Workspace Craft Background (Grid + Props + Wooden Ruler)
+
+struct CraftWorkspaceBackground: View {
+    let difficultyLabel: String
+    let showCornerProps: Bool
+    
+    var body: some View {
+        ZStack {
+            CraftDotGridBackground(showGridLines: true)
+            
+            if showCornerProps {
+                VStack {
+                    HStack(alignment: .top) {
+                        // Top-left craft tape + yellow star sticker
+                        VStack(alignment: .leading, spacing: 10) {
+                            WashiTapeStrip(color: OrigameTheme.primary.opacity(0.45), width: 78, height: 22, rotation: .degrees(-10))
+                            
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .fill(OrigameTheme.tertiary)
+                                .frame(width: 40, height: 40)
+                                .overlay(
+                                    Image(systemName: "star.fill")
+                                        .font(.system(size: 18, weight: .bold))
+                                        .foregroundColor(Color(hex: 0xFFF3C4))
+                                )
+                                .rotationEffect(.degrees(7))
+                                .shadow(color: Color.black.opacity(0.08), radius: 4, y: 2)
+                                .padding(.leading, 4)
+                        }
+                        .padding(.leading, 22)
+                        .padding(.top, 92)
+                        
+                        Spacer()
+                        
+                        // Top-right Difficulty paper tag + blue pastel pencil prop
+                        ZStack(alignment: .bottomTrailing) {
+                            VStack(spacing: 6) {
+                                RoundedRectangle(cornerRadius: 3, style: .continuous)
+                                    .fill(Color(hex: 0xE7B887))
+                                    .frame(width: 24, height: 14)
+                                    .overlay(
+                                        Circle()
+                                            .fill(Color.white)
+                                            .frame(width: 5, height: 5)
+                                    )
+                                
+                                Text("Difficulty: \(difficultyLabel)")
+                                    .font(OrigameTheme.font(size: 11, weight: .bold))
+                                    .foregroundColor(OrigameTheme.inkSecondary)
+                            }
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 12)
+                            .background(Color.white.opacity(0.95), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .stroke(OrigameTheme.border, lineWidth: 1)
+                            )
+                            .rotationEffect(.degrees(4))
+                            .shadow(color: Color.black.opacity(0.06), radius: 5, y: 2)
+                            
+                            Capsule()
+                                .fill(Color(hex: 0x93C5FD))
+                                .frame(width: 11, height: 48)
+                                .rotationEffect(.degrees(-40))
+                                .offset(x: -14, y: 22)
+                        }
+                        .padding(.trailing, 24)
+                        .padding(.top, 96)
+                    }
+                    Spacer()
+                }
+                .allowsHitTesting(false)
+            }
+            
+            VStack {
+                Spacer()
+                CraftRulerBar()
+            }
+            .ignoresSafeArea(edges: .bottom)
+            .allowsHitTesting(false)
+        }
     }
 }
