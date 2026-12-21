@@ -398,7 +398,7 @@ struct CraftRulerBar: View {
             HStack {
                 Spacer()
                 HStack(spacing: 4) {
-                    Text("Origame Kids Workspace")
+                    Text("Origapals Kids Workspace")
                         .font(OrigameTheme.font(size: 11, weight: .bold))
                         .foregroundColor(Color(hex: 0x6B4C23))
                     Image(systemName: "ruler.fill")

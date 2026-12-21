@@ -22,8 +22,16 @@ struct OrigamiMath {
         return CGPoint(x: x2, y: y2)
     }
     
-    static func mirror(polygons: [[CGPoint]], start: CGPoint, end: CGPoint) -> [[CGPoint]] {
-        return polygons.map { poly in poly.map { mirror($0, start: start, end: end) } }
+    static func dragFoldProgress(origin: CGPoint, translation: CGSize, start: CGPoint, end: CGPoint) -> Double {
+        let dx = end.x - start.x
+        let dy = end.y - start.y
+        let length = hypot(dx, dy)
+        guard length > 0 else { return 0 }
+        let normal = CGPoint(x: -dy / length, y: dx / length)
+        let distanceFromCrease = (start.x - origin.x) * normal.x + (start.y - origin.y) * normal.y
+        let travel = translation.width * normal.x + translation.height * normal.y
+        let foldDistance = max(0.10, 2 * distanceFromCrease)
+        return Double(min(max(travel / foldDistance, 0), 1))
     }
     
     static func slice(_ polygon: [CGPoint], start: CGPoint, end: CGPoint) -> (staying: [CGPoint], moving: [CGPoint]) {
@@ -61,21 +69,6 @@ struct OrigamiMath {
         return (clean(staying), clean(moving))
     }
     
-    static func slice(polygons: [[CGPoint]], start: CGPoint, end: CGPoint, filter: (([CGPoint]) -> Bool)? = nil) -> (staying: [[CGPoint]], moving: [[CGPoint]]) {
-        var staying: [[CGPoint]] = []
-        var moving: [[CGPoint]] = []
-        for poly in polygons {
-            if let filter = filter, !filter(poly) {
-                staying.append(poly)
-                continue
-            }
-            let (s, m) = slice(poly, start: start, end: end)
-            if s.count >= 3 { staying.append(s) }
-            if m.count >= 3 { moving.append(m) }
-        }
-        return (staying, moving)
-    }
-    
     private static func clean(_ poly: [CGPoint]) -> [CGPoint] {
         var result: [CGPoint] = []
         for p in poly {
@@ -89,47 +82,53 @@ struct OrigamiMath {
 // MARK: - Builder
 
 class OrigamiBuilder {
-    var staticPolygons: [[CGPoint]]
-    var whitePolygons: [[CGPoint]]
+    private var layers: [[CGPoint]]
     var steps: [OrigamiStep] = []
     var isFlippedInternally: Bool = false
     var currentColorOverride: Color? = nil
     
     init(startPolygon: [CGPoint] = [CGPoint(x: 0, y: 0), CGPoint(x: 1, y: 0), CGPoint(x: 1, y: 1), CGPoint(x: 0, y: 1)]) {
-        self.staticPolygons = [startPolygon]
-        self.whitePolygons = []
+        self.layers = [startPolygon]
     }
     
     func addFold(instruction: String, start: CGPoint, end: CGPoint, angle: Double = 180.0, filter: (([CGPoint]) -> Bool)? = nil) {
         let engineStart = isFlippedInternally ? CGPoint(x: 1.0 - start.x, y: start.y) : start
         let engineEnd = isFlippedInternally ? CGPoint(x: 1.0 - end.x, y: end.y) : end
         
-        let staticSlices = OrigamiMath.slice(polygons: staticPolygons, start: engineStart, end: engineEnd, filter: filter)
-        let whiteSlices = OrigamiMath.slice(polygons: whitePolygons, start: engineStart, end: engineEnd, filter: filter)
-        
-        let step = OrigamiStep(
-            instruction: instruction,
-            staticBase: staticSlices.staying, whiteBase: whiteSlices.staying,
-            staticMoving: staticSlices.moving, whiteMoving: whiteSlices.moving,
-            creaseStart: engineStart, creaseEnd: engineEnd,
-            targetAngle: angle, isFlipStep: false, isNextPartStep: false,
+        var base: [[CGPoint]] = []
+        var moving: [[CGPoint]] = []
+        for layer in layers {
+            if let filter, !filter(layer) {
+                base.append(layer)
+                continue
+            }
+            let (stayingPoints, movingPoints) = OrigamiMath.slice(layer, start: engineStart, end: engineEnd)
+            if stayingPoints.count >= 3 {
+                base.append(stayingPoints)
+            }
+            if movingPoints.count >= 3 {
+                moving.append(movingPoints)
+            }
+        }
+
+        steps.append(OrigamiStep(
+            instruction: instruction, baseLayers: base, movingLayers: moving,
+            creaseStart: engineStart, creaseEnd: engineEnd, targetAngle: angle,
             colorOverride: currentColorOverride
-        )
-        steps.append(step)
-        
-        let mirroredStatic = OrigamiMath.mirror(polygons: staticSlices.moving, start: engineStart, end: engineEnd)
-        let mirroredWhite = OrigamiMath.mirror(polygons: whiteSlices.moving, start: engineStart, end: engineEnd)
-        
-        staticPolygons = staticSlices.staying + mirroredWhite
-        whitePolygons = whiteSlices.staying + mirroredStatic
+        ))
+
+        let reflected = moving.reversed().map { layer in
+            layer.map { OrigamiMath.mirror($0, start: engineStart, end: engineEnd) }
+        }
+        let foldsUnderInFrontView = (angle < 0) != isFlippedInternally
+        layers = foldsUnderInFrontView ? reflected + base : base + reflected
     }
-    
+
     func addFlip(instruction: String) {
         isFlippedInternally.toggle()
         let step = OrigamiStep(
             instruction: instruction,
-            staticBase: staticPolygons, whiteBase: whitePolygons,
-            staticMoving: [], whiteMoving: [],
+            baseLayers: layers, movingLayers: [],
             creaseStart: .zero, creaseEnd: .zero,
             targetAngle: 0, isFlipStep: true, isNextPartStep: false,
             colorOverride: currentColorOverride
@@ -138,15 +137,13 @@ class OrigamiBuilder {
     }
     
     func startNewPart(instruction: String, startPolygon: [CGPoint], color: Color) {
-        self.staticPolygons = [startPolygon]
-        self.whitePolygons = []
+        self.layers = [startPolygon]
         self.isFlippedInternally = false
         self.currentColorOverride = color
         
         let step = OrigamiStep(
             instruction: instruction,
-            staticBase: staticPolygons, whiteBase: whitePolygons,
-            staticMoving: [], whiteMoving: [],
+            baseLayers: layers, movingLayers: [],
             creaseStart: .zero, creaseEnd: .zero,
             targetAngle: 0, isFlipStep: false, isNextPartStep: true,
             colorOverride: color
@@ -160,16 +157,15 @@ class OrigamiBuilder {
 struct OrigamiStep: Identifiable, Hashable {
     let id = UUID()
     let instruction: String
-    let staticBase: [[CGPoint]]
-    let whiteBase: [[CGPoint]]
-    let staticMoving: [[CGPoint]]
-    let whiteMoving: [[CGPoint]]
+    let baseLayers: [[CGPoint]]
+    let movingLayers: [[CGPoint]]
     let creaseStart: CGPoint
     let creaseEnd: CGPoint
     let targetAngle: Double
     var isFlipStep: Bool = false
     var isNextPartStep: Bool = false
     var colorOverride: Color? = nil
+    var isCreaseFold: Bool { !isFlipStep && !isNextPartStep }
     
     var anchor: UnitPoint { OrigamiMath.anchor(from: creaseStart, to: creaseEnd) }
     var rotationAxis: (x: CGFloat, y: CGFloat, z: CGFloat) { OrigamiMath.axis(from: creaseStart, to: creaseEnd) }
@@ -195,6 +191,7 @@ struct OrigamiProject: Identifiable, Hashable {
     let tapActionVerb: String
     let soundButtonLabel: String
     var steps: [OrigamiStep]
+    var requiresFoldGesture = false
     
     var difficultyTierLabel: String {
         switch difficulty.lowercased() {
@@ -301,7 +298,9 @@ class OrigamiEngine {
     
     static let mockProjects: [OrigamiProject] = [
         buildWhale(), buildDog(), buildCat(), buildSailboat(),
-        buildFrog(), buildRabbit(), buildFox(), buildHeart()
+        buildFrog(), buildRabbit(), buildFox(), buildHeart(),
+        buildTulip(), buildEnvelope(), buildPenguin(),
+        buildGlider(), buildGoldfish()
     ]
     
     static func buildFrog() -> OrigamiProject {
@@ -502,4 +501,126 @@ class OrigamiEngine {
             steps: builder.steps
         )
     }
+
+    static func buildTulip() -> OrigamiProject {
+        let builder = OrigamiBuilder(startPolygon: [
+            CGPoint(x: 0.5, y: 0.08), CGPoint(x: 0.92, y: 0.5),
+            CGPoint(x: 0.5, y: 0.92), CGPoint(x: 0.08, y: 0.5)
+        ])
+        builder.addFold(instruction: "Fold the bottom point up to the top point.", start: CGPoint(x: 0.92, y: 0.5), end: CGPoint(x: 0.08, y: 0.5))
+        builder.addFold(instruction: "Fold the left corner up to make a petal.", start: CGPoint(x: 0.34, y: 0.5), end: CGPoint(x: 0.17, y: 0.41))
+        builder.addFold(instruction: "Fold the right corner up to make the other petal.", start: CGPoint(x: 0.83, y: 0.41), end: CGPoint(x: 0.66, y: 0.5))
+        builder.addFlip(instruction: "Turn the paper over to see your tulip!")
+        return OrigamiProject(
+            title: "Paper Tulip",
+            subtitle: "A three-petal paper bloom",
+            difficulty: "Beginner",
+            iconName: "flower.fill",
+            emoji: "🌷",
+            accentColor: OrigameTheme.primary,
+            cardTint: Color(hex: 0xFCE7F3),
+            washiColor: OrigameTheme.washiPink,
+            victoryExclamation: "In bloom!",
+            victoryHeadline: "You made a Paper Tulip!",
+            badgeName: "Paper Gardener",
+            tapActionVerb: "Bloom",
+            soundButtonLabel: "Hear Your Celebration",
+            steps: builder.steps
+        )
+    }
+
+    static func buildEnvelope() -> OrigamiProject {
+        let builder = OrigamiBuilder(startPolygon: [
+            CGPoint(x: 0.5, y: 0), CGPoint(x: 1, y: 0.5),
+            CGPoint(x: 0.5, y: 1), CGPoint(x: 0, y: 0.5)
+        ])
+        builder.addFold(instruction: "Fold the left point in to the center.", start: CGPoint(x: 0.25, y: 0.75), end: CGPoint(x: 0.25, y: 0.25))
+        builder.addFold(instruction: "Fold the right point in to meet it.", start: CGPoint(x: 0.75, y: 0.25), end: CGPoint(x: 0.75, y: 0.75))
+        builder.addFold(instruction: "Fold the bottom point up past the center to make a pocket.", start: CGPoint(x: 0.75, y: 0.68), end: CGPoint(x: 0.25, y: 0.68))
+        builder.addFold(instruction: "Fold the top point down to close the envelope.", start: CGPoint(x: 0.25, y: 0.32), end: CGPoint(x: 0.75, y: 0.32))
+        return OrigamiProject(
+            title: "Secret Envelope",
+            subtitle: "A pocket for a little note",
+            difficulty: "Beginner",
+            iconName: "envelope.fill",
+            emoji: "✉️",
+            accentColor: OrigameTheme.indigo,
+            cardTint: Color(hex: 0xEDE9FE),
+            washiColor: OrigameTheme.washiPeriwinkle,
+            victoryExclamation: "Special delivery!",
+            victoryHeadline: "You made a Secret Envelope!",
+            badgeName: "Paper Postmaster",
+            tapActionVerb: "Send",
+            soundButtonLabel: "Hear Your Celebration",
+            steps: builder.steps
+        )
+    }
+
+    static func buildPenguin() -> OrigamiProject {
+        let builder = OrigamiBuilder(startPolygon: [
+            CGPoint(x: 0.5, y: 0), CGPoint(x: 1, y: 0.5),
+            CGPoint(x: 0.5, y: 1), CGPoint(x: 0, y: 0.5)
+        ])
+        builder.addFold(instruction: "Fold the left corner inward to shape the body.", start: CGPoint(x: 0.225, y: 0.725), end: CGPoint(x: 0.225, y: 0.275))
+        builder.addFold(instruction: "Fold the right corner inward to match.", start: CGPoint(x: 0.775, y: 0.275), end: CGPoint(x: 0.775, y: 0.725))
+        builder.addFold(instruction: "Fold the bottom point up to give your penguin a flat base.", start: CGPoint(x: 0.73, y: 0.77), end: CGPoint(x: 0.27, y: 0.77))
+        builder.addFold(instruction: "Fold the top point down to make a little beak.", start: CGPoint(x: 0.32, y: 0.18), end: CGPoint(x: 0.68, y: 0.18))
+        return OrigamiProject(
+            title: "Little Penguin",
+            subtitle: "A friend for snowy days",
+            difficulty: "Intermediate",
+            iconName: "snowflake",
+            emoji: "🐧",
+            accentColor: OrigameTheme.ink,
+            cardTint: Color(hex: 0xDBF4FF),
+            washiColor: OrigameTheme.washiBlue,
+            victoryExclamation: "Waddle waddle!",
+            victoryHeadline: "You made a Little Penguin!",
+            badgeName: "Polar Paper Folder",
+            tapActionVerb: "Waddle",
+            soundButtonLabel: "Hear Your Celebration",
+            steps: builder.steps
+        )
+    }
+}
+
+extension OrigamiEngine {
+    static func buildGlider() -> OrigamiProject {
+        let builder = OrigamiBuilder(startPolygon: [
+            CGPoint(x: 0.18, y: 0.04), CGPoint(x: 0.82, y: 0.04),
+            CGPoint(x: 0.82, y: 0.94), CGPoint(x: 0.18, y: 0.94)
+        ])
+        builder.addFold(instruction: "Start with a rectangle. Fold the top-left corner in so the top edge lines up with the center.", start: CGPoint(x: 0.18, y: 0.36), end: CGPoint(x: 0.50, y: 0.04))
+        builder.addFold(instruction: "Fold the top-right corner in to make the pointed nose.", start: CGPoint(x: 0.50, y: 0.04), end: CGPoint(x: 0.82, y: 0.36))
+        builder.addFold(instruction: "Fold the tip down a little to strengthen the nose.", start: CGPoint(x: 0.42, y: 0.12), end: CGPoint(x: 0.58, y: 0.12))
+        builder.addFold(instruction: "Fold the narrow strip along the left edge inward to make a winglet.", start: CGPoint(x: 0.25, y: 0.94), end: CGPoint(x: 0.25, y: 0.29))
+        builder.addFold(instruction: "Fold the narrow strip along the right edge inward to match.", start: CGPoint(x: 0.75, y: 0.29), end: CGPoint(x: 0.75, y: 0.94))
+        return OrigamiProject(
+            title: "Paper Glider", subtitle: "A pointed nose and two wide wings",
+            difficulty: "Beginner", iconName: "paperplane.fill", emoji: "✈️",
+            accentColor: OrigameTheme.secondary, cardTint: Color(hex: 0xDBF4FF), washiColor: OrigameTheme.washiBlue,
+            victoryExclamation: "Takeoff!", victoryHeadline: "You made a Paper Glider!",
+            badgeName: "Paper Pilot", tapActionVerb: "Glide", soundButtonLabel: "Hear Your Celebration",
+            steps: builder.steps, requiresFoldGesture: true
+        )
+    }
+
+    static func buildGoldfish() -> OrigamiProject {
+        let builder = OrigamiBuilder(startPolygon: [
+            CGPoint(x: 0.50, y: 0.08), CGPoint(x: 0.92, y: 0.50),
+            CGPoint(x: 0.50, y: 0.92), CGPoint(x: 0.08, y: 0.50)
+        ])
+        builder.addFold(instruction: "Fold the bottom point up to the top point to make a triangle.", start: CGPoint(x: 0.92, y: 0.50), end: CGPoint(x: 0.08, y: 0.50))
+        builder.addFold(instruction: "Fold the left point back a little to make the fish's nose.", start: CGPoint(x: 0.19, y: 0.50), end: CGPoint(x: 0.19, y: 0.39), angle: -180)
+        builder.addFold(instruction: "Fold the right corner diagonally down so it sticks out below the body as a tail.", start: CGPoint(x: 0.637, y: 0.217), end: CGPoint(x: 0.73, y: 0.50))
+        return OrigamiProject(
+            title: "Little Goldfish", subtitle: "A flick of the tail",
+            difficulty: "Beginner", iconName: "fish.fill", emoji: "🐟",
+            accentColor: OrigameTheme.orange, cardTint: Color(hex: 0xFFEDD5), washiColor: OrigameTheme.washiPeach,
+            victoryExclamation: "Blub blub!", victoryHeadline: "You made a Little Goldfish!",
+            badgeName: "Pond Paper Folder", tapActionVerb: "Swim", soundButtonLabel: "Hear Your Celebration",
+            steps: builder.steps, requiresFoldGesture: true
+        )
+    }
+
 }

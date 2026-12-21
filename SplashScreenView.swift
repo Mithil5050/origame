@@ -36,7 +36,7 @@ struct SplashScreenView: View {
                     
                     VStack(spacing: 10) {
                         HStack(spacing: 10) {
-                            Text("Origame")
+                            Text("Origapals")
                                 .font(OrigameTheme.font(size: 46, weight: .heavy))
                                 .foregroundColor(OrigameTheme.ink)
                             

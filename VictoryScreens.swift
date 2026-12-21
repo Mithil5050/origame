@@ -183,6 +183,7 @@ struct OrigamiVictoryCertificate: View {
     
     @Environment(OrigameProgressStore.self) private var progressStore
     @State private var isPlayingAnimalAnim = false
+    @State private var animalOffsetX: CGFloat = 0
     @State private var animalOffsetY: CGFloat = 0
     @State private var animalRotation: Double = 0
     @State private var animalScale: CGFloat = 1.0
@@ -195,7 +196,7 @@ struct OrigamiVictoryCertificate: View {
     
     var body: some View {
         VStack(spacing: 14) {
-            Text("ORIGAME\nCERTIFIED")
+            Text("ORIGAPALS\nCERTIFIED")
                 .font(OrigameTheme.font(size: 12, weight: .heavy))
                 .multilineTextAlignment(.center)
                 .foregroundColor(OrigameTheme.inkSecondary.opacity(0.65))
@@ -236,7 +237,7 @@ struct OrigamiVictoryCertificate: View {
                                 .frame(width: 112, height: 112)
                                 .scaleEffect(animalScale)
                                 .rotationEffect(.degrees(animalRotation))
-                                .offset(y: animalOffsetY)
+                                .offset(x: animalOffsetX, y: animalOffsetY)
                                 .shadow(color: project.accentColor.opacity(0.28), radius: 10, y: 6)
                         }
                         .frame(width: 210, height: 132)
@@ -432,27 +433,36 @@ struct OrigamiVictoryCertificate: View {
     }
     
     private func triggerAnimalPlayAnimation() {
+        guard !isPlayingAnimalAnim else { return }
+        isPlayingAnimalAnim = true
         SoundManager.shared.playPopSound()
         UISelectionFeedbackGenerator().selectionChanged()
-        
+
+        let glides = project.title == "Paper Glider"
+        let swims = project.title == "Little Goldfish"
+
         withAnimation(.spring(response: 0.22, dampingFraction: 0.45)) {
-            animalOffsetY = -16
-            animalRotation = -8
-            animalScale = 1.12
+            animalOffsetX = glides || swims ? 34 : 0
+            animalOffsetY = swims ? -3 : -16
+            animalRotation = glides ? 25 : -8
+            animalScale = glides || swims ? 0.96 : 1.12
         }
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(180))
             withAnimation(.spring(response: 0.25, dampingFraction: 0.5)) {
-                animalOffsetY = 2
-                animalRotation = 8
+                animalOffsetX = glides || swims ? -34 : 0
+                animalOffsetY = glides ? -8 : 2
+                animalRotation = glides ? -25 : 8
                 animalScale = 1.04
             }
             try? await Task.sleep(for: .milliseconds(180))
             withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
+                animalOffsetX = 0
                 animalOffsetY = 0
                 animalRotation = 0
                 animalScale = 1.0
             }
+            isPlayingAnimalAnim = false
         }
     }
 }

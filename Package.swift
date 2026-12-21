@@ -8,13 +8,13 @@ import PackageDescription
 import AppleProductTypes
 
 let package = Package(
-    name: "Origame",
+    name: "Origapals",
     platforms: [
         .iOS("17.0")
     ],
     products: [
         .iOSApplication(
-            name: "Origame",
+            name: "Origapals",
             targets: ["AppModule"],
             bundleIdentifier: "Mithil.Origame",
             teamIdentifier: "32C5NG7QRW",

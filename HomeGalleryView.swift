@@ -200,7 +200,7 @@ struct HomeGalleryView: View {
             
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 8) {
-                    Text("Origame")
+                    Text("Origapals")
                         .font(OrigameTheme.font(size: 26, weight: .heavy))
                         .foregroundColor(OrigameTheme.ink)
                     
@@ -735,7 +735,7 @@ struct KidProjectCard: View {
                 .offset(y: -7)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(project.title), \(project.difficulty) difficulty, \(project.steps.count) folds")
+        .accessibilityLabel("\(project.title), \(project.difficulty) difficulty, \(project.steps.count) steps")
         .accessibilityAddTraits(.isButton)
     }
 }
@@ -766,7 +766,7 @@ struct CompactUpNextCard: View {
             }
             
             VStack(alignment: .leading, spacing: 4) {
-                Text("\(project.steps.count) FOLDS")
+                Text("\(project.steps.count) STEPS")
                     .font(OrigameTheme.font(size: 10, weight: .heavy))
                     .foregroundColor(project.accentColor)
                     .padding(.horizontal, 8)
@@ -935,7 +935,7 @@ struct KidLabProfileSheet: View {
                                     .foregroundColor(OrigameTheme.ink)
                             }
                             
-                            Text("100% Kid-Safe & Offline: Origame has no ads, no analytics, no accounts, and sends zero data off this device. Name, stars, and scrapbook badges are stored locally only.")
+                            Text("100% Kid-Safe & Offline: Origapals has no ads, no analytics, no accounts, and sends zero data off this device. Name, stars, and scrapbook badges are stored locally only.")
                                 .font(OrigameTheme.font(size: 13, weight: .semibold))
                                 .foregroundColor(OrigameTheme.inkSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -1095,14 +1095,14 @@ struct ParentInfoSheet: View {
                 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        Text("Origame Privacy & App Info")
+                        Text("Origapals Privacy & App Info")
                             .font(OrigameTheme.font(size: 20, weight: .heavy))
                             .foregroundColor(OrigameTheme.ink)
                         
                         Group {
                             infoBlock(
                                 title: "Zero Data Collection",
-                                body: "Origame does not collect, store on servers, or share any personal information. There are no ads, third-party SDKs, analytics, or in-app purchases."
+                                body: "Origapals does not collect, store on servers, or share any personal information. There are no ads, third-party SDKs, analytics, or in-app purchases."
                             )
                             infoBlock(
                                 title: "On-Device Storage Only",
@@ -1114,7 +1114,7 @@ struct ParentInfoSheet: View {
                             )
                             infoBlock(
                                 title: "App Version",
-                                body: "Origame Kids Lab — Version 1.0 (Build 1)"
+                                body: "Origapals Kids Lab — Version 1.0 (Build 1)"
                             )
                         }
                         
@@ -1141,7 +1141,7 @@ struct ParentInfoSheet: View {
                             if let supportURL = URL(string: "https://origamesupport.netlify.app/") {
                                 Link(destination: supportURL) {
                                     HStack {
-                                        Label("Origame Support", systemImage: "questionmark.circle.fill")
+                                        Label("Origapals Support", systemImage: "questionmark.circle.fill")
                                         Spacer()
                                         Image(systemName: "arrow.up.right")
                                             .font(.system(size: 12, weight: .bold))

@@ -93,9 +93,144 @@ struct OrigamiAnimalArtwork: View {
             FoxVictoryGraphic(color: accentColor)
         case "Origami Heart":
             HeartVictoryGraphic(color: accentColor)
+        case "Paper Tulip":
+            TulipFoldGraphic(color: accentColor)
+        case "Secret Envelope":
+            EnvelopeFoldGraphic(color: accentColor)
+        case "Little Penguin":
+            PenguinFoldGraphic(color: accentColor)
+        case "Paper Glider":
+            FoldIllustrationView(illustration: .glider, color: accentColor)
+        case "Little Goldfish":
+            FoldIllustrationView(illustration: .goldfish, color: accentColor)
+        case "Flutter Butterfly":
+            FoldIllustrationView(illustration: .butterfly, color: accentColor)
+        case "Monster Bookmark":
+            FoldIllustrationView(illustration: .bookmark, color: accentColor)
+        case "Lucky Star":
+            FoldIllustrationView(illustration: .star, color: accentColor)
         default:
             SailboatFoldGraphic(color: accentColor)
         }
+    }
+}
+
+private struct TulipFoldGraphic: View {
+    let color: Color
+
+    var body: some View {
+        ZStack {
+            PaperShape(points: [
+                CGPoint(x: 0.16, y: 0.37), CGPoint(x: 0.35, y: 0.46),
+                CGPoint(x: 0.5, y: 0.14), CGPoint(x: 0.65, y: 0.46),
+                CGPoint(x: 0.84, y: 0.37), CGPoint(x: 0.70, y: 0.76),
+                CGPoint(x: 0.30, y: 0.76)
+            ])
+            .fill(color)
+
+            PaperShape(points: [
+                CGPoint(x: 0.16, y: 0.37), CGPoint(x: 0.65, y: 0.76),
+                CGPoint(x: 0.30, y: 0.76)
+            ])
+            .fill(.white.opacity(0.24))
+
+            PaperShape(points: [
+                CGPoint(x: 0.84, y: 0.37), CGPoint(x: 0.39, y: 0.76),
+                CGPoint(x: 0.70, y: 0.76)
+            ])
+            .fill(.black.opacity(0.10))
+        }
+    }
+}
+
+private struct EnvelopeFoldGraphic: View {
+    let color: Color
+
+    var body: some View {
+        ZStack {
+            PaperShape(points: [
+                CGPoint(x: 0.10, y: 0.22), CGPoint(x: 0.90, y: 0.22),
+                CGPoint(x: 0.90, y: 0.78), CGPoint(x: 0.10, y: 0.78)
+            ])
+            .fill(color)
+
+            PaperShape(points: [
+                CGPoint(x: 0.10, y: 0.78), CGPoint(x: 0.50, y: 0.42),
+                CGPoint(x: 0.90, y: 0.78)
+            ])
+            .fill(.white.opacity(0.23))
+
+            PaperShape(points: [
+                CGPoint(x: 0.10, y: 0.22), CGPoint(x: 0.90, y: 0.22),
+                CGPoint(x: 0.50, y: 0.64)
+            ])
+            .fill(.white.opacity(0.55))
+        }
+    }
+}
+
+private struct PenguinFoldGraphic: View {
+    let color: Color
+
+    var body: some View {
+        ZStack {
+            PaperShape(points: [
+                CGPoint(x: 0.32, y: 0.18), CGPoint(x: 0.68, y: 0.18),
+                CGPoint(x: 0.775, y: 0.275), CGPoint(x: 0.775, y: 0.725),
+                CGPoint(x: 0.73, y: 0.77), CGPoint(x: 0.27, y: 0.77),
+                CGPoint(x: 0.225, y: 0.725), CGPoint(x: 0.225, y: 0.275)
+            ])
+            .fill(color)
+
+            PaperShape(points: [
+                CGPoint(x: 0.225, y: 0.275), CGPoint(x: 0.45, y: 0.50),
+                CGPoint(x: 0.225, y: 0.725)
+            ])
+            .fill(.white.opacity(0.92))
+
+            PaperShape(points: [
+                CGPoint(x: 0.775, y: 0.275), CGPoint(x: 0.55, y: 0.50),
+                CGPoint(x: 0.775, y: 0.725)
+            ])
+            .fill(.white)
+
+            PaperShape(points: [
+                CGPoint(x: 0.27, y: 0.77), CGPoint(x: 0.50, y: 0.54),
+                CGPoint(x: 0.73, y: 0.77)
+            ])
+            .fill(.white.opacity(0.84))
+
+            PaperShape(points: [
+                CGPoint(x: 0.32, y: 0.18), CGPoint(x: 0.68, y: 0.18),
+                CGPoint(x: 0.50, y: 0.36)
+            ])
+            .fill(.white)
+
+            PenguinFaceDrawnOverlay()
+        }
+    }
+}
+
+struct PenguinFaceDrawnOverlay: View {
+    var body: some View {
+        GeometryReader { geometry in
+            let size = geometry.size
+            Circle()
+                .fill(OrigameTheme.ink)
+                .frame(width: size.width * 0.045, height: size.height * 0.045)
+                .position(x: size.width * 0.42, y: size.height * 0.23)
+            Circle()
+                .fill(OrigameTheme.ink)
+                .frame(width: size.width * 0.045, height: size.height * 0.045)
+                .position(x: size.width * 0.58, y: size.height * 0.23)
+            PaperShape(points: [
+                CGPoint(x: 0.45, y: 0.26), CGPoint(x: 0.55, y: 0.26),
+                CGPoint(x: 0.50, y: 0.34)
+            ])
+            .fill(OrigameTheme.orange)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 

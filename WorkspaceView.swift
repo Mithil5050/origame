@@ -15,8 +15,7 @@ struct WorkspaceView: View {
     @State private var showResetAlert: Bool = false
     @State private var showDonePeek: Bool = false
     @State private var pulseHandle: Bool = false
-    
-    private let paperUndersideColor = Color.white
+    @State private var foldTask: Task<Void, Never>?
     
     // MARK: - Responsive Paper Display Size
     
@@ -24,18 +23,6 @@ struct WorkspaceView: View {
         let preferred = progressStore.paperSize.baseDisplaySize
         let maxAllowed = min(containerSize.width - 48, containerSize.height - 290)
         return max(min(preferred, maxAllowed), 210)
-    }
-    
-    // MARK: - Color Logic
-    
-    func frontColor(for step: OrigamiStep?) -> Color {
-        let baseColor = step?.colorOverride ?? project.accentColor
-        return isFlipped ? paperUndersideColor : baseColor
-    }
-    
-    func backColor(for step: OrigamiStep?) -> Color {
-        let baseColor = step?.colorOverride ?? project.accentColor
-        return isFlipped ? baseColor : paperUndersideColor
     }
     
     private var part1FinalStep: OrigamiStep? {
@@ -116,6 +103,7 @@ struct WorkspaceView: View {
             }
         }
         .onDisappear {
+            foldTask?.cancel()
             SoundManager.shared.stopSpeaking()
         }
     }
@@ -327,98 +315,8 @@ struct WorkspaceView: View {
     @ViewBuilder
     private func paperCanvas(step: OrigamiStep, paperSize: CGFloat) -> some View {
         VStack(spacing: 12) {
-            ZStack {
-                // Static base paper
-                ZStack {
-                    ForEach(0..<step.staticBase.count, id: \.self) { i in
-                        PaperShape(points: step.staticBase[i]).fill(frontColor(for: step))
-                    }
-                    ForEach(0..<step.whiteBase.count, id: \.self) { i in
-                        PaperShape(points: step.whiteBase[i]).fill(backColor(for: step))
-                    }
-                }
-                .shadow(color: Color.black.opacity(0.14), radius: 14, y: 12)
-                
-                // White dashed crease line
-                if !step.isFlipStep && !step.isNextPartStep && !engine.isWaitingForDone {
-                    VectorCreaseLine(points: step.creasePoints)
-                        .stroke(Color.white.opacity(0.92), style: StrokeStyle(lineWidth: 4.5, lineCap: .round, dash: [10, 10]))
-                        .opacity(isFolded ? 0 : 1)
-                }
-                
-                // Interactive rotating fold flap
-                ZStack {
-                    ForEach(0..<step.staticMoving.count, id: \.self) { i in
-                        PaperShape(points: step.staticMoving[i])
-                            .fill(abs(foldAngle) > 90 ? backColor(for: step) : frontColor(for: step))
-                    }
-                    ForEach(0..<step.whiteMoving.count, id: \.self) { i in
-                        PaperShape(points: step.whiteMoving[i])
-                            .fill(abs(foldAngle) > 90 ? frontColor(for: step) : backColor(for: step))
-                    }
-                }
-                .shadow(color: Color.black.opacity(shadowOpacity(for: foldAngle)), radius: shadowRadius(for: foldAngle), y: shadowRadius(for: foldAngle) / 2)
-                .rotation3DEffect(
-                    .degrees(foldAngle),
-                    axis: (x: step.rotationAxis.x, y: step.rotationAxis.y, z: step.rotationAxis.z),
-                    anchor: step.anchor,
-                    perspective: 0.15
-                )
-                
-                // Drawn animal face on final step
-                faceOverlay(paperSize: paperSize)
-                
-                // Multi-part preview if applicable
-                if let p1 = part1FinalStep {
-                    ZStack {
-                        ForEach(0..<p1.staticBase.count, id: \.self) { i in
-                            PaperShape(points: p1.staticBase[i]).fill(project.accentColor)
-                        }
-                        ForEach(0..<p1.whiteBase.count, id: \.self) { i in
-                            PaperShape(points: p1.whiteBase[i]).fill(paperUndersideColor)
-                        }
-                    }
-                    .scaleEffect(0.65)
-                    .offset(y: -paperSize * 0.38)
-                    .zIndex(10)
-                }
-                
-                // Interactive Pinch & Fold Guides
-                if !step.isFlipStep && !step.isNextPartStep && !engine.isWaitingForDone && !isFolded && abs(foldAngle) < 8 {
-                    foldGuideBadges(step: step, paperSize: paperSize)
-                }
-                
-                // Corner Landmark Badges on Step 1
-                if engine.currentStepIndex == 0 && !step.isFlipStep && !isFolded && abs(foldAngle) < 8 {
-                    cornerLandmarkBadges(paperSize: paperSize)
-                }
-            }
-            .frame(width: paperSize, height: paperSize)
-            .rotation3DEffect(.degrees(globalFlipAngle), axis: (x: 0, y: 1, z: 0))
-            .contentShape(Rectangle())
-            .id(step.id)
-            .transition(.asymmetric(insertion: .opacity, removal: .opacity.combined(with: .scale(scale: 0.98))))
-            .onTapGesture {
-                handleCanvasTap(step: step)
-            }
-            .gesture(
-                DragGesture()
-                    .onChanged { value in
-                        if !isFolded && !step.isFlipStep && !step.isNextPartStep && !engine.isWaitingForDone {
-                            let dragDistance = hypot(value.translation.width, value.translation.height)
-                            let progress = min(1.0, dragDistance / 145.0)
-                            withAnimation(.interactiveSpring()) {
-                                foldAngle = progress * step.targetAngle
-                            }
-                        }
-                    }
-                    .onEnded { _ in
-                        if !isFolded && !step.isFlipStep && !step.isNextPartStep && !engine.isWaitingForDone {
-                            processFoldCompletion(step: step)
-                        }
-                    }
-            )
-            
+            creaseCanvas(step: step, paperSize: paperSize)
+
             // Helper pill below paper
             HStack(spacing: 6) {
                 Image(systemName: "sparkles")
@@ -435,10 +333,97 @@ struct WorkspaceView: View {
             .shadow(color: Color.black.opacity(0.04), radius: 5, y: 2)
         }
     }
-    
+
+    private func creaseCanvas(step: OrigamiStep, paperSize: CGFloat) -> some View {
+        PaperRotation(angle: globalFlipAngle, axis: (0, 1, 0), anchor: .center) { reverse in
+            ZStack {
+                paperLayers(step.baseLayers, step: step, reverse: reverse)
+                    .shadow(color: Color.black.opacity(0.14), radius: 14, y: 12)
+
+                if !step.movingLayers.isEmpty {
+                    PaperRotation(angle: foldAngle, axis: step.rotationAxis, anchor: step.anchor) { flapReverse in
+                        paperLayers(step.movingLayers, step: step, reverse: reverse != flapReverse)
+                            .shadow(color: Color.black.opacity(shadowOpacity(for: foldAngle)),
+                                    radius: shadowRadius(for: foldAngle), y: shadowRadius(for: foldAngle) / 2)
+                    }
+                    .zIndex(step.targetAngle < 0 ? -1 : 0)
+                }
+
+                if step.isCreaseFold && !engine.isWaitingForDone {
+                    VectorCreaseLine(points: step.creasePoints)
+                        .stroke(Color.white.opacity(0.92), style: StrokeStyle(lineWidth: 4.5, lineCap: .round, dash: [10, 10]))
+                        .opacity(isFolded ? 0 : 1)
+                }
+
+                faceOverlay(paperSize: paperSize)
+
+                if let p1 = part1FinalStep {
+                    paperLayers(p1.baseLayers, step: p1, reverse: false)
+                        .scaleEffect(0.65)
+                        .offset(y: -paperSize * 0.38)
+                        .zIndex(10)
+                }
+
+                // Interactive Pinch & Fold Guides
+                if step.isCreaseFold && !engine.isWaitingForDone && !isFolded && abs(foldAngle) < 8 {
+                    foldGuideBadges(step: step, paperSize: paperSize)
+                }
+
+                // Corner Landmark Badges on Step 1
+                if engine.currentStepIndex == 0 && !step.isFlipStep && !isFolded && abs(foldAngle) < 8 {
+                    cornerLandmarkBadges(paperSize: paperSize)
+                }
+            }
+            .frame(width: paperSize, height: paperSize)
+        }
+        .contentShape(Rectangle())
+        .id(step.id)
+        .transition(.asymmetric(insertion: .opacity, removal: .opacity.combined(with: .scale(scale: 0.98))))
+        .onTapGesture {
+            handleCanvasTap()
+        }
+        .gesture(
+            DragGesture()
+                .onChanged { value in
+                    if !isFolded && step.isCreaseFold && !engine.isWaitingForDone {
+                        if project.requiresFoldGesture {
+                            foldAngle = manualFoldProgress(step: step, drag: value, paperSize: paperSize) * step.targetAngle
+                        } else {
+                            let dragDistance = hypot(value.translation.width, value.translation.height)
+                            let progress = min(1.0, dragDistance / 145.0)
+                            withAnimation(.interactiveSpring()) {
+                                foldAngle = progress * step.targetAngle
+                            }
+                        }
+                    }
+                }
+                .onEnded { value in
+                    if !isFolded && step.isCreaseFold && !engine.isWaitingForDone {
+                        if project.requiresFoldGesture {
+                            foldAngle = manualFoldProgress(step: step, drag: value, paperSize: paperSize) * step.targetAngle
+                        }
+                        processFoldCompletion(step: step)
+                    }
+                }
+        )
+
+    }
+
+    private func paperLayers(_ layers: [[CGPoint]], step: OrigamiStep, reverse: Bool) -> some View {
+        let visibleOrder = reverse ? Array(layers.reversed()) : layers
+        let accent = step.colorOverride ?? project.accentColor
+        return ZStack {
+            ForEach(visibleOrder.indices, id: \.self) { index in
+                let shape = PaperShape(points: visibleOrder[index])
+                shape.fill(accent)
+                    .overlay(shape.stroke(.black.opacity(0.14), lineWidth: 1))
+            }
+        }
+    }
+
     @ViewBuilder
     private func foldGuideBadges(step: OrigamiStep, paperSize: CGFloat) -> some View {
-        let movingCentroid = normalizedCentroid(of: step.staticMoving + step.whiteMoving) ?? CGPoint(x: 0.72, y: 0.45)
+        let movingCentroid = normalizedCentroid(of: step.movingLayers) ?? CGPoint(x: 0.72, y: 0.45)
         let creaseTarget = CGPoint(
             x: (step.creaseStart.x + step.creaseEnd.x) / 2.0,
             y: (step.creaseStart.y + step.creaseEnd.y) / 2.0
@@ -470,7 +455,7 @@ struct WorkspaceView: View {
                 .fill(OrigameTheme.primary)
                 .frame(width: 52, height: 52)
                 .overlay(
-                    Text("PINCH\n&\nFOLD")
+                    Text(project.requiresFoldGesture ? "DRAG\n&\nFOLD" : "PINCH\n&\nFOLD")
                         .font(OrigameTheme.font(size: 9, weight: .heavy))
                         .foregroundColor(.white)
                         .multilineTextAlignment(.center)
@@ -550,6 +535,14 @@ struct WorkspaceView: View {
             CatFaceDrawnOverlay().frame(width: paperSize, height: paperSize)
         } else if project.title == "Origami Fox" && engine.isWaitingForDone && isFlipped {
             FoxFaceDrawnOverlay().frame(width: paperSize, height: paperSize)
+        } else if project.title == "Little Penguin" && engine.isWaitingForDone {
+            PenguinFaceDrawnOverlay().frame(width: paperSize, height: paperSize)
+        } else if project.title == "Little Goldfish" && engine.isWaitingForDone {
+            Circle()
+                .fill(OrigameTheme.ink)
+                .frame(width: paperSize * 0.058, height: paperSize * 0.058)
+                .position(x: paperSize * 0.31, y: paperSize * 0.39)
+                .allowsHitTesting(false)
         }
     }
     
@@ -708,30 +701,32 @@ struct WorkspaceView: View {
             .buttonStyle(BouncyPillButtonStyle())
             .accessibilityLabel("Read instruction aloud")
             
-            Button {
-                performNextAction()
-            } label: {
-                HStack(spacing: 8) {
-                    Text(primaryActionLabel)
-                        .font(OrigameTheme.font(size: 14, weight: .heavy))
-                        .multilineTextAlignment(.leading)
-                    Image(systemName: "play.fill")
-                        .font(.system(size: 11, weight: .bold))
+            if !project.requiresFoldGesture || engine.isWaitingForDone {
+                Button {
+                    performNextAction()
+                } label: {
+                    HStack(spacing: 8) {
+                        Text(primaryActionLabel)
+                            .font(OrigameTheme.font(size: 14, weight: .heavy))
+                            .multilineTextAlignment(.leading)
+                        Image(systemName: "play.fill")
+                            .font(.system(size: 11, weight: .bold))
+                    }
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 12)
+                    .background(
+                        engine.isWaitingForDone ? OrigameTheme.easyGreen : OrigameTheme.primary,
+                        in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    )
+                    .shadow(
+                        color: (engine.isWaitingForDone ? OrigameTheme.easyGreen : OrigameTheme.primary).opacity(0.32),
+                        radius: 8,
+                        y: 4
+                    )
                 }
-                .foregroundColor(.white)
-                .padding(.horizontal, 18)
-                .padding(.vertical, 12)
-                .background(
-                    engine.isWaitingForDone ? OrigameTheme.easyGreen : OrigameTheme.primary,
-                    in: RoundedRectangle(cornerRadius: 16, style: .continuous)
-                )
-                .shadow(
-                    color: (engine.isWaitingForDone ? OrigameTheme.easyGreen : OrigameTheme.primary).opacity(0.32),
-                    radius: 8,
-                    y: 4
-                )
+                .buttonStyle(BouncyPillButtonStyle())
             }
-            .buttonStyle(BouncyPillButtonStyle())
         }
     }
     
@@ -786,7 +781,7 @@ struct WorkspaceView: View {
                         .shadow(color: project.accentColor.opacity(0.3), radius: 10, y: 6)
                 }
                 
-                Text("Keep folding along the white dotted lines — you're doing great!")
+                Text("Follow the steps to make this model.")
                     .font(OrigameTheme.font(size: 13, weight: .semibold))
                     .foregroundColor(OrigameTheme.inkSecondary)
                     .multilineTextAlignment(.center)
@@ -807,26 +802,23 @@ struct WorkspaceView: View {
     
     private func canvasHelperText(for step: OrigamiStep) -> String {
         if engine.isWaitingForDone {
-            return "All folds done! Tap Finish! below to celebrate"
+            return "All steps done! Tap Finish! below to celebrate"
         } else if step.isFlipStep {
             return "Tap paper or Flip Paper button to turn it over"
         } else if step.isNextPartStep {
             return "Tap Next Part to start folding the next piece"
+        } else if project.requiresFoldGesture {
+            return "Drag the marked flap across the dotted crease"
         } else {
             return "Tap paper or drag corner along the white line"
         }
     }
     
-    private func handleCanvasTap(step: OrigamiStep) {
-        if engine.isWaitingForDone {
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.72)) {
-                engine.finishProject()
-            }
-            return
-        }
+    private func handleCanvasTap() {
+        guard !project.requiresFoldGesture || engine.isWaitingForDone else { return }
         performNextAction()
     }
-    
+
     private func performNextAction() {
         if engine.isWaitingForDone {
             withAnimation(.spring(response: 0.4, dampingFraction: 0.72)) {
@@ -834,7 +826,7 @@ struct WorkspaceView: View {
             }
             return
         }
-        guard let step = engine.activeStep, !isFolded else { return }
+        guard !project.requiresFoldGesture, let step = engine.activeStep, !isFolded else { return }
         
         if step.isNextPartStep {
             SoundManager.shared.playFoldSound()
@@ -850,33 +842,20 @@ struct WorkspaceView: View {
                 globalFlipAngle += 180.0
                 isFlipped.toggle()
             }
-            Task { @MainActor in
+            foldTask = Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(550))
+                guard !Task.isCancelled else { return }
                 engine.completeCurrentStep()
                 isFolded = false
             }
         } else {
-            // Smoothly animate the fold to completion when Next Step or paper is tapped
-            isFolded = true
-            SoundManager.shared.playFoldSound()
-            withAnimation(.spring(response: 0.38, dampingFraction: 0.68)) {
-                foldAngle = step.targetAngle
-            }
-            Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(420))
-                withAnimation(.easeInOut(duration: 0.3)) {
-                    engine.completeCurrentStep()
-                    if !engine.isWaitingForDone {
-                        foldAngle = 0
-                        isFolded = false
-                    }
-                }
-            }
+            completeFold(step)
         }
     }
     
     private func performStepBack() {
         guard engine.currentStepIndex > 0 || engine.isWaitingForDone else { return }
+        foldTask?.cancel()
         SoundManager.shared.playPopSound()
         withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) {
             engine.previousStep()
@@ -889,6 +868,7 @@ struct WorkspaceView: View {
     }
     
     private func resetWorkspace() {
+        foldTask?.cancel()
         withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) {
             engine.startProject(project)
             canvasScale = 1.0
@@ -912,27 +892,46 @@ struct WorkspaceView: View {
     
     private func processFoldCompletion(step: OrigamiStep) {
         let completionPercentage = abs(foldAngle) / max(abs(step.targetAngle), 1.0)
-        if completionPercentage > 0.5 {
-            isFolded = true
-            SoundManager.shared.playFoldSound()
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
-                foldAngle = step.targetAngle
-            }
-            Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(400))
-                withAnimation(.easeInOut(duration: 0.32)) {
-                    engine.completeCurrentStep()
-                    if !engine.isWaitingForDone {
-                        foldAngle = 0
-                        isFolded = false
-                    }
-                }
-            }
+        if completionPercentage >= (project.requiresFoldGesture ? 0.78 : 0.5) {
+            completeFold(step)
         } else {
             withAnimation(.interactiveSpring(response: 0.4, dampingFraction: 0.6)) {
                 foldAngle = 0
             }
         }
+    }
+
+    private func completeFold(_ step: OrigamiStep) {
+        isFolded = true
+        SoundManager.shared.playFoldSound()
+        withAnimation(.easeInOut(duration: 0.30)) {
+            foldAngle = step.targetAngle
+        }
+        foldTask = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(300))
+            guard !Task.isCancelled else { return }
+            engine.completeCurrentStep()
+            if !engine.isWaitingForDone {
+                foldAngle = 0
+                isFolded = false
+            }
+        }
+    }
+
+    private func manualFoldProgress(step: OrigamiStep, drag: DragGesture.Value, paperSize: CGFloat) -> Double {
+        let origin = CGPoint(x: drag.startLocation.x / paperSize, y: drag.startLocation.y / paperSize)
+        let grabbedFlap = step.movingLayers.contains { polygon in
+            let path = PaperShape(points: polygon).path(in: CGRect(x: 0, y: 0, width: 1, height: 1))
+            return path.contains(origin) || path.strokedPath(StrokeStyle(lineWidth: 0.08)).contains(origin)
+        }
+        guard grabbedFlap else { return 0 }
+
+        return OrigamiMath.dragFoldProgress(
+            origin: origin,
+            translation: CGSize(width: drag.translation.width / paperSize, height: drag.translation.height / paperSize),
+            start: step.creaseStart,
+            end: step.creaseEnd
+        )
     }
     
     private func normalizedCentroid(of polygons: [[CGPoint]]) -> CGPoint? {
@@ -952,5 +951,23 @@ struct WorkspaceView: View {
         let normalized = abs(angle)
         if normalized < 5 || normalized > 175 { return 0 }
         return 18 * CGFloat(1.0 - abs(normalized - 90) / 90.0)
+    }
+}
+
+/// Chooses the visible face using the angle SwiftUI is currently drawing.
+private struct PaperRotation<Content: View>: View, Animatable {
+    nonisolated var angle: Double
+    let axis: (x: CGFloat, y: CGFloat, z: CGFloat)
+    let anchor: UnitPoint
+    @ViewBuilder let content: (Bool) -> Content
+
+    nonisolated var animatableData: Double {
+        get { angle }
+        set { angle = newValue }
+    }
+
+    var body: some View {
+        content(cos(angle * .pi / 180) < 0)
+            .rotation3DEffect(.degrees(angle), axis: axis, anchor: anchor, perspective: 0.15)
     }
 }
