@@ -1,0 +1,365 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		12B67C4D0D4F79D72BFAC365 /* MyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5A7827B20597B4E033FFB3C /* MyApp.swift */; };
+		13F5B0D09A07E3B870191CF6 /* OrigamiShapes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 050DB456C1490C68F5238D36 /* OrigamiShapes.swift */; };
+		3373A29AC94BF33096D4B189 /* WorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42846EF59A8811E4BCBDD7D7 /* WorkspaceView.swift */; };
+		33DED8BA080B9D6F5AAB67AE /* VictoryScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 500D48B0BF70CAADAB586376 /* VictoryScreens.swift */; };
+		3B132EAFCB69307E99952D3A /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A76FF34E06F5F89B87E47B3 /* Theme.swift */; };
+		58D5EE79F3FDCDE1A0B11D8D /* OrigamiStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = 105E59E9656D6FAC4683A270 /* OrigamiStep.swift */; };
+		63FA26A152EC8EB1352DBA46 /* SoundManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AF05861C7EF5747027DFB29 /* SoundManager.swift */; };
+		7AD9C019E814B52E9A91BF21 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B056D2D9B53D03AD61AC0522 /* PrivacyInfo.xcprivacy */; };
+		83E42507C311521E51222A75 /* HomeGalleryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2C6A081DBBE524E4DFEA12F /* HomeGalleryView.swift */; };
+		C57956AC733FE50C41BBA1E4 /* SplashScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E84AFF6419FCEF8D5B23EDA /* SplashScreenView.swift */; };
+		D4B0AA13B87DDAF800E54A70 /* OrigamiCraftArtwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = 984E5288A80D09ED04FE5B54 /* OrigamiCraftArtwork.swift */; };
+		DF8ECEB600FFC086362A44F8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1673C2913E515C800057694F /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		050DB456C1490C68F5238D36 /* OrigamiShapes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrigamiShapes.swift; sourceTree = "<group>"; };
+		105E59E9656D6FAC4683A270 /* OrigamiStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrigamiStep.swift; sourceTree = "<group>"; };
+		1673C2913E515C800057694F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		201B071ACEA63597A3339348 /* AdditionalInfo.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = AdditionalInfo.plist; sourceTree = "<group>"; };
+		42846EF59A8811E4BCBDD7D7 /* WorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceView.swift; sourceTree = "<group>"; };
+		4AF05861C7EF5747027DFB29 /* SoundManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundManager.swift; sourceTree = "<group>"; };
+		500D48B0BF70CAADAB586376 /* VictoryScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VictoryScreens.swift; sourceTree = "<group>"; };
+		6E84AFF6419FCEF8D5B23EDA /* SplashScreenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashScreenView.swift; sourceTree = "<group>"; };
+		8A76FF34E06F5F89B87E47B3 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		984E5288A80D09ED04FE5B54 /* OrigamiCraftArtwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrigamiCraftArtwork.swift; sourceTree = "<group>"; };
+		B056D2D9B53D03AD61AC0522 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		B5A7827B20597B4E033FFB3C /* MyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyApp.swift; sourceTree = "<group>"; };
+		BAC82554AB1B1D8118F1DE17 /* Origapals.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Origapals.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E2C6A081DBBE524E4DFEA12F /* HomeGalleryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeGalleryView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		1A78782A378596E41975BD1F /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				BAC82554AB1B1D8118F1DE17 /* Origapals.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		9DF21FE22145C0A287B5CD4A /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				B056D2D9B53D03AD61AC0522 /* PrivacyInfo.xcprivacy */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		E5302D6BC51DF92E9FE13947 = {
+			isa = PBXGroup;
+			children = (
+				201B071ACEA63597A3339348 /* AdditionalInfo.plist */,
+				1673C2913E515C800057694F /* Assets.xcassets */,
+				E2C6A081DBBE524E4DFEA12F /* HomeGalleryView.swift */,
+				B5A7827B20597B4E033FFB3C /* MyApp.swift */,
+				984E5288A80D09ED04FE5B54 /* OrigamiCraftArtwork.swift */,
+				050DB456C1490C68F5238D36 /* OrigamiShapes.swift */,
+				105E59E9656D6FAC4683A270 /* OrigamiStep.swift */,
+				4AF05861C7EF5747027DFB29 /* SoundManager.swift */,
+				6E84AFF6419FCEF8D5B23EDA /* SplashScreenView.swift */,
+				8A76FF34E06F5F89B87E47B3 /* Theme.swift */,
+				500D48B0BF70CAADAB586376 /* VictoryScreens.swift */,
+				42846EF59A8811E4BCBDD7D7 /* WorkspaceView.swift */,
+				9DF21FE22145C0A287B5CD4A /* Resources */,
+				1A78782A378596E41975BD1F /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		D4748ACC1B3B9C7C744428DF /* Origapals */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 70A9D495C348BE6379FA01D8 /* Build configuration list for PBXNativeTarget "Origapals" */;
+			buildPhases = (
+				3FF867819128F371170406B6 /* Sources */,
+				EB6AA7E79B0F9A7A649E9D3B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Origapals;
+			packageProductDependencies = (
+			);
+			productName = Origapals;
+			productReference = BAC82554AB1B1D8118F1DE17 /* Origapals.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F0A30D71292651956A5AC08B /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					D4748ACC1B3B9C7C744428DF = {
+						DevelopmentTeam = 32C5NG7QRW;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = EF3F7258824BBE25B8DE200B /* Build configuration list for PBXProject "Origapals" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = E5302D6BC51DF92E9FE13947;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 1A78782A378596E41975BD1F /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D4748ACC1B3B9C7C744428DF /* Origapals */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		EB6AA7E79B0F9A7A649E9D3B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DF8ECEB600FFC086362A44F8 /* Assets.xcassets in Resources */,
+				7AD9C019E814B52E9A91BF21 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		3FF867819128F371170406B6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				83E42507C311521E51222A75 /* HomeGalleryView.swift in Sources */,
+				12B67C4D0D4F79D72BFAC365 /* MyApp.swift in Sources */,
+				D4B0AA13B87DDAF800E54A70 /* OrigamiCraftArtwork.swift in Sources */,
+				13F5B0D09A07E3B870191CF6 /* OrigamiShapes.swift in Sources */,
+				58D5EE79F3FDCDE1A0B11D8D /* OrigamiStep.swift in Sources */,
+				63FA26A152EC8EB1352DBA46 /* SoundManager.swift in Sources */,
+				C57956AC733FE50C41BBA1E4 /* SplashScreenView.swift in Sources */,
+				3B132EAFCB69307E99952D3A /* Theme.swift in Sources */,
+				33DED8BA080B9D6F5AAB67AE /* VictoryScreens.swift in Sources */,
+				3373A29AC94BF33096D4B189 /* WorkspaceView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		0187FE5DA1D8AEE1CB484759 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		4EC2956F2CC87E9C8BFC118B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 32C5NG7QRW;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = AdditionalInfo.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = Mithil.Origame;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A2FE5BCE8B779F28613ABA93 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		C2BB585E6229EA33BC84FEA0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 32C5NG7QRW;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = AdditionalInfo.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = Mithil.Origame;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		70A9D495C348BE6379FA01D8 /* Build configuration list for PBXNativeTarget "Origapals" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4EC2956F2CC87E9C8BFC118B /* Debug */,
+				C2BB585E6229EA33BC84FEA0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EF3F7258824BBE25B8DE200B /* Build configuration list for PBXProject "Origapals" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0187FE5DA1D8AEE1CB484759 /* Debug */,
+				A2FE5BCE8B779F28613ABA93 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = F0A30D71292651956A5AC08B /* Project object */;
+}
